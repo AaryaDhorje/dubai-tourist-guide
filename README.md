@@ -84,7 +84,7 @@ checking Google first:
 
 | Priority | Env var | Default model | Cost |
 | --- | --- | --- | --- |
-| 1 | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-3.6-flash` (override: `GOOGLE_MODEL`) | Free tier, **no credit card** — key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
+| 1 | `GOOGLE_GENERATIVE_AI_API_KEY` | `gemini-3.5-flash` (override: `GOOGLE_MODEL`) | Free tier, **no credit card** — key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey) |
 | 2 | `AI_GATEWAY_API_KEY` | `anthropic/claude-sonnet-5` (override: `ITINERARY_MODEL`) | Requires a card on file, even for the free credits |
 
 Without either, the whole guide still works and the planner returns a message explaining what to add
@@ -96,12 +96,15 @@ Two gotchas worth knowing if the planner errors:
   users") even though they still appear in `GET /v1beta/models`. Stay on the 3.x family. Verified
   working: `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-flash-latest`, `gemini-3-flash-preview`,
   `gemini-3.1-flash-lite`, `gemini-3.5-flash-lite`.
-- Free tiers cap requests per minute and per day. A 429 in the UI means wait a minute, not a bug.
+- Free tiers cap requests per minute and per day, **per model**. A 429 in the UI means wait a minute,
+  not a bug — and if one model's daily quota is spent, pointing `GOOGLE_MODEL` at another from the
+  list above gets you going again immediately.
 
 ### Generation speed
 
 Time is dominated by two things: Gemini's reasoning phase before it emits anything, and the sheer
-volume of JSON the schema asks for. Measured on `gemini-3.6-flash`:
+volume of JSON the schema asks for. Measured on `gemini-3.6-flash` (the numbers hold for
+`gemini-3.5-flash`, the current default):
 
 | | time to first byte | total (3-day) | total (7-day) |
 | --- | --- | --- | --- |
