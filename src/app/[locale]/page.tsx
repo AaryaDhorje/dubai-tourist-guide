@@ -1,14 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Compass, Sparkles, Wallet } from "lucide-react";
 import { AttractionCard } from "@/components/attraction-card";
 import { DaysTeaser } from "@/components/days-teaser";
-import {
-  ArabesquePattern,
-  DesertDunes,
-  Dhow,
-  DubaiSkyline,
-  SunGlow,
-} from "@/components/dubai-art";
+import { ArabesquePattern, Dhow } from "@/components/dubai-art";
+// Statically imported so Next can emit width/height and a blur placeholder,
+// which keeps the hero from shifting layout as it loads.
+import heroPhoto from "@/../public/images/dubai-skyline-sunset.webp";
+import desertPhoto from "@/../public/images/dubai-desert-dunes.webp";
 import { getAttractions, getFreeThings } from "@/data/localize";
 import { CATEGORIES, CATEGORY_META } from "@/lib/types";
 import { isLocale, localePath } from "@/i18n/config";
@@ -26,37 +25,46 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   return (
     <>
       {/* ── Hero ── */}
-      <section className="dune-bg relative isolate overflow-hidden border-b border-line">
+      <section className="relative isolate overflow-hidden border-b border-line">
+        <Image
+          src={heroPhoto}
+          alt={dict.home.heroImageAlt}
+          fill
+          priority
+          sizes="100vw"
+          placeholder="blur"
+          className="-z-20 object-cover object-center"
+        />
+        {/* Scrim: the photo runs from bright sky to dark foreground, so text needs
+            a consistent dark base. Vertical only, which is direction-agnostic in RTL. */}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/55 to-black/35" />
         <ArabesquePattern
           id="hero-khatam"
-          className="pointer-events-none absolute inset-0 size-full text-ink/[0.035]"
+          className="pointer-events-none absolute inset-0 -z-10 size-full text-white/[0.045]"
         />
-        <SunGlow className="pointer-events-none absolute -top-32 -end-24 size-[30rem] text-amber-400 sm:end-8 dark:text-amber-300" />
-        <DubaiSkyline className="pointer-events-none absolute inset-x-0 bottom-0 h-48 w-full text-ink/[0.17] sm:h-80" />
-        <DesertDunes className="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full text-gold/25 sm:h-24" />
 
-        <div className="relative mx-auto max-w-7xl px-4 pt-14 pb-52 sm:px-6 sm:pt-24 sm:pb-72">
+        <div className="relative mx-auto max-w-7xl px-4 pt-16 pb-20 sm:px-6 sm:pt-28 sm:pb-28">
           <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-surface/70 px-3.5 py-1.5 text-[12.5px] font-medium backdrop-blur">
-              <Sparkles className="size-3.5 text-gold" />
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[12.5px] font-medium text-white backdrop-blur">
+              <Sparkles className="size-3.5 text-amber-300" />
               {dict.home.heroBadge}
             </p>
-            <h1 className="mt-6 text-4xl leading-[1.05] font-semibold tracking-tight sm:text-6xl">
+            <h1 className="mt-6 text-4xl leading-[1.05] font-semibold tracking-tight text-white drop-shadow-sm sm:text-6xl">
               {dict.home.heroTitleLead}
               {/* Flip the ramp in RTL so the first word read isn't the darkest. */}
-              <span className="bg-gradient-to-r from-amber-500 via-orange-600 to-rose-600 bg-clip-text text-transparent rtl:bg-gradient-to-l">
+              <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 bg-clip-text text-transparent rtl:bg-gradient-to-l">
                 {" "}
                 {dict.home.heroTitleAccent}
               </span>
             </h1>
-            <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-muted">
+            <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-white/80">
               {fill(dict.home.heroBody, { count: formatNumber(locale, attractions.length) })}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href={localePath(locale, "/plan")}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-6 py-3.5 text-[15px] font-semibold text-white shadow-md transition hover:brightness-110"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-6 py-3.5 text-[15px] font-semibold text-white shadow-lg transition hover:brightness-110"
               >
                 <Sparkles className="size-4" />
                 {dict.nav.buildCta}
@@ -64,7 +72,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
               </Link>
               <Link
                 href={localePath(locale, "/explore")}
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-6 py-3.5 text-[15px] font-medium transition hover:bg-surface-muted"
+                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3.5 text-[15px] font-medium text-white backdrop-blur transition hover:bg-white/20"
               >
                 <Compass className="size-4" />
                 {fill(dict.home.browseAll, { count: formatNumber(locale, attractions.length) })}
@@ -78,8 +86,8 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 { k: formatRange(locale, 1, 14), v: dict.home.statDays },
               ].map((s) => (
                 <div key={s.v}>
-                  <dt className="text-3xl font-semibold tracking-tight">{s.k}</dt>
-                  <dd className="mt-0.5 text-[13px] text-muted">{s.v}</dd>
+                  <dt className="text-3xl font-semibold tracking-tight text-white">{s.k}</dt>
+                  <dd className="mt-0.5 text-[13px] text-white/70">{s.v}</dd>
                 </div>
               ))}
             </dl>
@@ -190,19 +198,26 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
       {/* ── Closing CTA ── */}
       <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
-        <div className="dune-bg relative isolate overflow-hidden rounded-3xl border border-line px-6 pt-14 pb-40 text-center sm:px-10 sm:pb-48">
-          <ArabesquePattern
-            id="cta-khatam"
-            className="pointer-events-none absolute inset-0 size-full text-ink/[0.035]"
+        <div className="relative isolate overflow-hidden rounded-3xl border border-line px-6 py-20 text-center sm:px-10 sm:py-24">
+          <Image
+            src={desertPhoto}
+            alt={dict.home.ctaImageAlt}
+            fill
+            sizes="(max-width: 1280px) 100vw, 1280px"
+            placeholder="blur"
+            className="-z-20 object-cover object-center"
           />
-          <DubaiSkyline className="pointer-events-none absolute inset-x-0 bottom-0 h-36 w-full text-ink/[0.15] sm:h-44" />
-          <DesertDunes className="pointer-events-none absolute inset-x-0 bottom-0 h-14 w-full text-gold/25" />
+          {/* Lighter than the hero: this photo is pale pastel, so a heavy scrim
+              turns it into a muddy brown rectangle. The source is pre-cropped to
+              a 3:1 band around the dune ridge so object-cover doesn't zoom into
+              empty sky in this wide box. */}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/45 to-black/25" />
 
           <div className="relative">
-            <h2 className="mx-auto max-w-2xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+            <h2 className="mx-auto max-w-2xl text-3xl font-semibold leading-tight tracking-tight text-white [text-shadow:0_1px_12px_rgb(0_0_0/0.45)] sm:text-4xl">
               {dict.home.ctaHeading}
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-[15.5px] leading-relaxed text-muted">
+            <p className="mx-auto mt-4 max-w-xl text-[15.5px] leading-relaxed text-white/85 [text-shadow:0_1px_8px_rgb(0_0_0/0.4)]">
               {dict.home.ctaBody}
             </p>
             <Link

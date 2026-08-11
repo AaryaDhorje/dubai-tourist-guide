@@ -39,6 +39,33 @@ printed to PDF (print styles strip the chrome).
 The trip length genuinely changes the output — the prompt sets different rules for 1–2, 3–5 and 6+
 day trips, and the plan reports what **didn't** fit so you know the trade-off you're making.
 
+## Photography
+
+The hero and closing CTA use real photographs, self-hosted in `public/images` rather than hotlinked,
+so nothing depends on a third-party CDN staying up.
+
+| File | Photo | Licence | Attribution |
+| --- | --- | --- | --- |
+| `dubai-skyline-sunset.webp` | "Dubai UAE Landscape" by Rupak Chatterjee | CC0 1.0 | not required |
+| `dubai-desert-dunes.webp` | "Sunset over the sand dunes in Dubai's desert" by traveljunction | CC BY-SA 2.0 | **required** |
+
+Both come from Wikimedia Commons, downscaled and converted to WebP — 54 KB and 21 KB respectively.
+Credits render in the site footer from `src/data/image-credits.ts`; **the desert credit is a licence
+condition, not decoration**, so keep it rendered. If you swap an image, update that file in the same
+commit.
+
+Two things worth knowing if you change them:
+
+- The CTA source is **pre-cropped to a 3:1 band around the dune ridge**. The CTA box is roughly
+  3.5:1, so an uncropped 1.5:1 photo makes `object-cover` zoom into featureless sky.
+- Both sit under a vertical dark scrim so white text stays legible. The scrims differ on purpose —
+  the pale pastel desert needs a lighter one than the skyline, or it turns into a brown rectangle.
+  Vertical-only gradients also avoid having to mirror anything for RTL.
+
+The hand-drawn SVG art in `src/components/dubai-art.tsx` is still used for the khatam-star texture
+and the dhow accent. `DubaiSkyline`, `DesertDunes` and `SunGlow` are no longer rendered — the photos
+replaced them — but they're kept in that file if you'd rather go back to illustration.
+
 ## Languages (English / العربية)
 
 `src/proxy.ts` redirects any unprefixed path to `/en` or `/ar`, guessing from `Accept-Language` on
